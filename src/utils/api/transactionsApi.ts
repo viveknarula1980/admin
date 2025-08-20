@@ -1,6 +1,9 @@
+// src/services/TransactionsApiService.ts
+
 export interface Transaction {
   id: number;
   username: string;
+  userId?: number;
   type: string;
   game: string | null;
   amount: number;
@@ -8,6 +11,8 @@ export interface Transaction {
   status: string;
   timestamp: string;
   payout: number;
+  fees?: number;
+  description?: string; // ✅ Add this to resolve the build error
 }
 
 export interface TransactionStats {
@@ -27,8 +32,17 @@ export interface TransactionFilters {
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const TransactionsApiService = {
-  async fetchTransactions(page = 1, limit = 20, filters: Record<string, string> = {}) {
-    const params = new URLSearchParams({ page: String(page), limit: String(limit), ...filters });
+  async fetchTransactions(
+    page = 1,
+    limit = 20,
+    filters: Record<string, string> = {}
+  ) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+      ...filters,
+    });
+
     const res = await fetch(`${API_URL}/admin/transactions?${params}`);
     if (!res.ok) throw new Error("Failed to fetch transactions");
     return res.json();
@@ -45,5 +59,18 @@ export const TransactionsApiService = {
     const res = await fetch(`${API_URL}/admin/transactions/export?${params}`);
     if (!res.ok) throw new Error("Failed to export transactions");
     return res.blob();
+  },
+
+  async updateTransactionStatus(id: number, newStatus: string) {
+    const res = await fetch(`${API_URL}/admin/transactions/${id}/status`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status: newStatus }),
+    });
+
+    if (!res.ok) throw new Error("Failed to update transaction status");
+    return res.json();
   },
 };

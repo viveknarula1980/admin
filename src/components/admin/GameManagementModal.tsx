@@ -156,7 +156,7 @@ export default function GameManagementModal({
   useEffect(() => {
     const fetchRules = async () => {
       try {
-        const res = await fetch("http://localhost:4000/rules"); // replace with your deployed backend URL
+        const res = await fetch("https://backend-deploye.onrender.com/rules"); // replace with your deployed backend URL
         const data = await res.json();
         setSettings(prev => ({
           ...prev,
