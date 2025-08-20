@@ -35,7 +35,7 @@ export default function AdminDashboard() {
         },
         {
           title: "Active Games",
-          value: stats.stats.activeGames,
+          value: 4,
           change: "+0%",
           changeType: "positive" as const,
           icon: "🎮",
